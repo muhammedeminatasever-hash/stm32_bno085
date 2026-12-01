@@ -44,7 +44,3 @@ Manyetometre, yakınındaki motorlar, yüksek akım kabloları ve metal yüzeyle
 ## Kullanılan Kütüphaneler
 - [CEVA SH-2 Sensor Hub Library (`ceva-dsp/sh2`)](https://github.com/ceva-dsp/sh2) — `Core/Inc` ve `Core/Src` klasörlerine dahil edilmiştir.
 - STM32Cube FW_F4 (`V1.28.3`)
-
-## Planlananlar
-- [ ] `bno.frame_ready` ile üst bilgisayara UART/CAN üzerinden paket gönderimi
-- [ ] ROS 2 `sensor_msgs/Imu` entegrasyonu
