@@ -151,6 +151,12 @@ static int bno_hal_write(sh2_Hal_t *self, uint8_t *pBuffer, unsigned len)
     if ((pBuffer == NULL) || (len == 0U) || (len > SH2_HAL_MAX_TRANSFER_OUT) ||
         (s_hspi == NULL) || (s_htim == NULL))
     {
+        return SH2_ERR_BAD_PARAM;
+    }
+
+    /* Let shtp_service() drain any stashed MISO packet before starting another write */
+    if (s_rx_stash_len > 0U)
+    {
         return 0;
     }
 
@@ -159,7 +165,7 @@ static int bno_hal_write(sh2_Hal_t *self, uint8_t *pBuffer, unsigned len)
     if (!bno_wait_intn(50U))
     {
         HAL_GPIO_WritePin(BNO_WK_GPIO_Port, BNO_WK_Pin, GPIO_PIN_SET);
-        return 0;
+        return SH2_ERR_IO;
     }
 
     uint32_t ts_us;
@@ -169,6 +175,9 @@ static int bno_hal_write(sh2_Hal_t *self, uint8_t *pBuffer, unsigned len)
     __enable_irq();
 
     HAL_GPIO_WritePin(BNO_CS_GPIO_Port, BNO_CS_Pin, GPIO_PIN_RESET);
+    /* De-assert WK while CS is active LOW so CS rising edge does not re-trigger wake */
+    HAL_GPIO_WritePin(BNO_WK_GPIO_Port, BNO_WK_Pin, GPIO_PIN_SET);
+
     HAL_StatusTypeDef st = HAL_SPI_TransmitReceive(s_hspi, pBuffer, s_rx_stash, (uint16_t)len, 100U);
 
     if ((st == HAL_OK) && (len >= 4U))
@@ -194,9 +203,8 @@ static int bno_hal_write(sh2_Hal_t *self, uint8_t *pBuffer, unsigned len)
     }
 
     HAL_GPIO_WritePin(BNO_CS_GPIO_Port, BNO_CS_Pin, GPIO_PIN_SET);
-    HAL_GPIO_WritePin(BNO_WK_GPIO_Port, BNO_WK_Pin, GPIO_PIN_SET);
 
-    return (st == HAL_OK) ? (int)len : 0;
+    return (st == HAL_OK) ? (int)len : SH2_ERR_IO;
 }
 
 static sh2_Hal_t bno_hal = {

@@ -22,7 +22,7 @@ Modular STM32 HAL + CEVA SH-2 (`SHTP`) driver for reading 100 Hz calibrated 6-Do
 
 - **Clean Separation:** Application and SH-2 HAL callbacks live in `Core/Inc/bno085_port.h` and `Core/Src/bno085_port.c`; `main.c` only initializes peripherals and calls `BNO085_Init(&hspi2, &htim2)` + `BNO085_Process()`.
 - **EXTI7 Timestamp Capture:** `BNO085_OnIntnExti()` captures `TIM2->CNT` at the `INTN` falling edge and sets the pending flag; `bno_hal_read()` consumes the captured timestamp (with pin-low fallback for queued SHTP packets).
-- **Full-Duplex `write()`:** `bno_hal_write()` uses `HAL_SPI_TransmitReceive()` and stashes any simultaneous MISO SHTP packet so it is not discarded during host writes.
+- **Full-Duplex `write()`:** `bno_hal_write()` uses `HAL_SPI_TransmitReceive()`, stashes any simultaneous MISO SHTP packet (`s_rx_stash`) so `shtp_service()` drains it before the next write, releases `WK(P0)` while `CS` is active LOW, and returns negative `SH2_ERR_*` on timeout/error.
 - **Safety & Recovery:** Null/length (`len < 4`) guards on HAL read/write, zero-quaternion filter (`norm_sq > 0.5f`), 3-report sync (`ready_mask` → `frame_ready`), and automatic `SH2_RESET` report re-enable.
 - **Live Expressions:** Watch `bno` (`initialized`, `data_valid`, `frame_count`, `roll_deg`, `pitch_deg`, `yaw_deg`, `accel_*`, `gyro_*`).
 
@@ -35,5 +35,5 @@ Modular STM32 HAL + CEVA SH-2 (`SHTP`) driver for reading 100 Hz calibrated 6-Do
 
 ## Verification Status
 
-- **Build:** v2 modular refactor full compile & link verified with `arm-none-eabi-gcc` (`-Wall -Wextra -Werror`, `text=14468`, `data=112`, `bss=5904`); hardware re-test on `NUCLEO-F446RE` + `BNO085` pending.
+- **Build:** v2 modular refactor full compile & link verified with `arm-none-eabi-gcc` (`-Wall -Wextra -Werror`, `text=14496`, `data=112`, `bss=5904`); hardware re-test on `NUCLEO-F446RE` + `BNO085` pending.
 - **CubeMX Note:** `HAL_NVIC_DisableIRQ(SPI2_IRQn)` is applied in `SPI2_MspInit` (`USER CODE BEGIN SPI2_MspInit 1`) since SPI2 uses blocking transfers; if regenerating from `.ioc`, you may uncheck `SPI2 global interrupt` in NVIC Settings.
