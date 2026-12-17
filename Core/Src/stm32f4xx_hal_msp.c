@@ -126,7 +126,8 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef* hspi)
     HAL_NVIC_SetPriority(SPI2_IRQn, 0, 0);
     HAL_NVIC_EnableIRQ(SPI2_IRQn);
     /* USER CODE BEGIN SPI2_MspInit 1 */
-
+    /* Polling SPI transfers are used; keep SPI2_IRQn disabled unless switching to IT/DMA */
+    HAL_NVIC_DisableIRQ(SPI2_IRQn);
     /* USER CODE END SPI2_MspInit 1 */
 
   }
