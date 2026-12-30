@@ -35,5 +35,5 @@ Modular STM32 HAL + CEVA SH-2 (`SHTP`) driver for reading 100 Hz calibrated 6-Do
 
 ## Verification Status
 
-- **Build:** v2 modular refactor full compile & link verified with `arm-none-eabi-gcc` (`-Wall -Wextra -Werror`, `text=14496`, `data=112`, `bss=5904`); hardware re-test on `NUCLEO-F446RE` + `BNO085` pending.
-- **CubeMX Note:** `HAL_NVIC_DisableIRQ(SPI2_IRQn)` is applied in `SPI2_MspInit` (`USER CODE BEGIN SPI2_MspInit 1`) since SPI2 uses blocking transfers; if regenerating from `.ioc`, you may uncheck `SPI2 global interrupt` in NVIC Settings.
+- **Build:** v2 modular refactor full compile & link verified with `arm-none-eabi-gcc` (`-Wall -Wextra -Werror`, `text=14496`, `data=112`, `bss=5904`).
+- **Hardware:** Verified on physical `NUCLEO-F446RE` + `BNO085` over SPI2 Mode 3 (100 Hz 6-DoF output confirmed via STM32CubeIDE Live Expressions).
